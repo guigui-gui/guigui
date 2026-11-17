@@ -4,28 +4,32 @@
 package locale
 
 import (
-	"errors"
 	"fmt"
-	"os/exec"
+	"runtime"
 
-	"howett.net/plist"
+	"github.com/ebitengine/purego"
+	"github.com/ebitengine/purego/objc"
 )
 
 func locales() ([]string, error) {
-	// `[[NSBundle mainBundle] preferredLocalizations]` might be available,
-	// but this could return only one language.
-	cmd := exec.Command("defaults", "read", "-g", "AppleLanguages")
-	out, err := cmd.Output()
-	if err != nil {
-		if ee := (*exec.ExitError)(nil); errors.As(err, &ee) {
-			out = append(out, ee.Stderr...)
-		}
-		return nil, fmt.Errorf("locale: `defaults read -g AppleLanguages` failed: %w\n%s", err, out)
-	}
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
 
-	var locales []string
-	if _, err := plist.Unmarshal(out, &locales); err != nil {
-		return nil, fmt.Errorf("locale: plist.Unmarshal failed: %w", err)
+	// Foundation stays loaded for the lifetime of its Objective-C classes.
+	if _, err := purego.Dlopen("/System/Library/Frameworks/Foundation.framework/Foundation", purego.RTLD_LAZY|purego.RTLD_GLOBAL); err != nil {
+		return nil, fmt.Errorf("locale: failed to load Foundation: %w", err)
 	}
-	return locales, nil
+	pool := objc.ID(objc.GetClass("NSAutoreleasePool")).Send(objc.RegisterName("new"))
+	defer pool.Send(objc.RegisterName("release"))
+
+	languages := objc.ID(objc.GetClass("NSLocale")).Send(objc.RegisterName("preferredLanguages"))
+	count := objc.Send[uint](languages, objc.RegisterName("count"))
+	result := make([]string, 0, count)
+	objectAtIndex := objc.RegisterName("objectAtIndex:")
+	utf8String := objc.RegisterName("UTF8String")
+	for i := range count {
+		language := languages.Send(objectAtIndex, i)
+		result = append(result, objc.Send[string](language, utf8String))
+	}
+	return result, nil
 }
