@@ -180,6 +180,12 @@ func (t *TextInput) SetLineHeightMode(lineHeightMode LineHeightMode) {
 	t.textInput.SetLineHeightMode(lineHeightMode)
 }
 
+// SetTabWidth sets the tab width in pixels. A non-positive width selects the
+// default tab width.
+func (t *TextInput) SetTabWidth(tabWidth float64) {
+	t.textInput.SetTabWidth(tabWidth)
+}
+
 // SetCaretBlinking sets whether the caret blinks.
 // The default value is true.
 func (t *TextInput) SetCaretBlinking(caretBlinking bool) {
@@ -653,6 +659,10 @@ func (t *textInput) SetLineHeight(lineHeight float64) {
 
 func (t *textInput) SetLineHeightMode(lineHeightMode LineHeightMode) {
 	t.text.Text().SetLineHeightMode(lineHeightMode)
+}
+
+func (t *textInput) SetTabWidth(tabWidth float64) {
+	t.text.Text().SetTabWidth(tabWidth)
 }
 
 func (t *textInput) SetCaretBlinking(caretBlinking bool) {

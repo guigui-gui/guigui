@@ -431,6 +431,8 @@ func (t *Text) SetLineHeightMode(lineHeightMode LineHeightMode) {
 	t.core.SetLineHeightMode(textutil.LineHeightMode(lineHeightMode))
 }
 
+// SetTabWidth sets the tab width in pixels. A non-positive width selects the
+// default tab width.
 func (t *Text) SetTabWidth(tabWidth float64) {
 	t.core.SetTabWidth(tabWidth)
 }
