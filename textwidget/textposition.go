@@ -327,7 +327,7 @@ type CaretScrollTarget struct {
 	// LogicalLineIndex is the caret's committed-text logical-line index.
 	LogicalLineIndex int
 
-	// X is the caret's textBounds-relative X coordinate.
+	// X is the caret's horizontal position in screen coordinates.
 	X float64
 
 	// Top is the caret's top Y, measured from the start of the logical line.

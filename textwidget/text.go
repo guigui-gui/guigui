@@ -2,6 +2,11 @@
 // SPDX-FileCopyrightText: 2026 The Guigui Authors
 
 // Package textwidget provides a theme-free widget for displaying and editing text.
+//
+// [Text] displays read-only text by default. Use [Text.SetSelectable] to
+// allow selection or [Text.SetEditable] to allow both selection and editing.
+// Text indices are UTF-8 byte offsets. Hard line breaks separate logical
+// lines, each of which can wrap onto several visual lines.
 package textwidget
 
 import (
@@ -29,6 +34,8 @@ var (
 )
 
 // HorizontalAlign selects the horizontal alignment of each line.
+// [HorizontalAlignStart] and [HorizontalAlignEnd] currently align to the
+// left and right, respectively, regardless of text direction.
 type HorizontalAlign int
 
 const (
@@ -289,6 +296,8 @@ func (t *Text) dispatchValueChanged(committed bool, force bool) {
 	guigui.DispatchEvent(t, textEventValueChangedWithoutText, committed)
 }
 
+// OnHandleButtonInput sets a handler that runs before the built-in key bindings.
+// Return a zero [guigui.HandleInputResult] to let Text continue handling the input.
 func (t *Text) OnHandleButtonInput(f func(context *guigui.Context, widgetBounds *guigui.WidgetBounds) guigui.HandleInputResult) {
 	t.onHandleButtonInput = f
 }
@@ -299,9 +308,9 @@ func (t *Text) OnScrollDelta(f func(context *guigui.Context, deltaX, deltaY floa
 	guigui.SetEventHandler(t, textEventScrollDelta, f)
 }
 
-// OnScrollIntoView registers a handler invoked when the selection needs to be
-// brought into view. start and end are the selection endpoints (start <= end
-// as byte indices); both are equal when the selection has zero width.
+// OnScrollIntoView registers a handler that receives the caret positions at
+// both ends of the selection when it needs to be brought into view.
+// For an empty selection, both positions are the same.
 func (t *Text) OnScrollIntoView(f func(context *guigui.Context, start, end CaretScrollTarget)) {
 	guigui.SetEventHandler(t, textEventScrollIntoView, f)
 }
@@ -319,6 +328,7 @@ func (t *Text) ensureLineByteOffsets() {
 	t.contentCache.ensureLineByteOffsets(&t.store)
 }
 
+// WriteStateKey implements [guigui.Widget.WriteStateKey].
 func (t *Text) WriteStateKey(context *guigui.Context, w *guigui.StateKeyWriter) {
 	w.WriteUint64(uint64(t.baseStyle.hAlign))
 	w.WriteUint64(uint64(t.baseStyle.vAlign))
@@ -396,6 +406,7 @@ func (t *Text) canHaveCaret() bool {
 	return t.selectable || t.editable
 }
 
+// Build implements [guigui.Widget.Build].
 func (t *Text) Build(context *guigui.Context, adder *guigui.ChildAdder) error {
 	if t.canHaveCaret() {
 		adder.AddWidget(&t.caret)
@@ -448,6 +459,7 @@ func (t *Text) handleFocusChanged(context *guigui.Context, focused bool) {
 	}
 }
 
+// Layout implements [guigui.Widget.Layout].
 func (t *Text) Layout(context *guigui.Context, widgetBounds *guigui.WidgetBounds, layouter *guigui.ChildLayouter) {
 	t.widgetBoundsRect = widgetBounds.Bounds()
 	if t.canHaveCaret() {
@@ -455,6 +467,8 @@ func (t *Text) Layout(context *guigui.Context, widgetBounds *guigui.WidgetBounds
 	}
 }
 
+// SetSelectable sets whether the user can select read-only text.
+// Editable text is always selectable.
 func (t *Text) SetSelectable(selectable bool) {
 	if t.selectable == selectable {
 		return
@@ -514,7 +528,8 @@ func (t *Text) stringValueForRendering() string {
 	return t.contentCache.textForRendering(&t.store)
 }
 
-// Value returns the current value as a string.
+// Value returns the current value, including any pending [Text.SetValue]
+// replacement and excluding any uncommitted IME composition.
 func (t *Text) Value() string {
 	if t.nextTextSet {
 		return t.nextText
@@ -604,6 +619,8 @@ func (t *Text) ReadValueFrom(r io.Reader) (int64, error) {
 	return n, err
 }
 
+// ReplaceValueAtSelection replaces the selection with text or inserts it
+// at the caret if the selection is empty. It ignores an empty string.
 func (t *Text) ReplaceValueAtSelection(text string) {
 	if text == "" {
 		return
@@ -612,6 +629,8 @@ func (t *Text) ReplaceValueAtSelection(text string) {
 	t.resetCachedTextSize()
 }
 
+// CommitWithCurrentInputValue discards any pending [Text.SetValue] replacement
+// and commits the user's current edits.
 func (t *Text) CommitWithCurrentInputValue() {
 	t.nextText = ""
 	t.nextTextSet = false
@@ -631,6 +650,8 @@ func (t *Text) doSelectAll() {
 	t.setSelection(0, t.store.TextLengthInBytes(), SelectionSideNone, false)
 }
 
+// Selection returns the selected byte range [start, end).
+// For an empty selection, both offsets give the caret position.
 func (t *Text) Selection() (start, end int) {
 	return t.store.Selection()
 }
@@ -767,6 +788,8 @@ func (t *Text) setText(text string, selectAll bool) bool {
 	return true
 }
 
+// SetTabWidth sets the distance between tab stops in pixels.
+// A non-positive width uses the width of eight spaces in the base font.
 func (t *Text) SetTabWidth(tabWidth float64) {
 	if t.baseStyle.tabWidth == tabWidth {
 		return
@@ -799,26 +822,35 @@ func (t *Text) SetScale(scale float64) {
 	t.baseStyle.scaleMinus1 = scale - 1
 }
 
+// HorizontalAlign returns the horizontal alignment of each visual line.
 func (t *Text) HorizontalAlign() HorizontalAlign {
 	return HorizontalAlign(t.baseStyle.hAlign)
 }
 
+// SetHorizontalAlign sets the horizontal alignment of each visual line.
+// The default is [HorizontalAlignStart].
 func (t *Text) SetHorizontalAlign(align HorizontalAlign) {
 	t.baseStyle.hAlign = textutil.HorizontalAlign(align)
 }
 
+// VerticalAlign returns the vertical alignment of the text within its bounds.
 func (t *Text) VerticalAlign() VerticalAlign {
 	return VerticalAlign(t.baseStyle.vAlign)
 }
 
+// SetVerticalAlign sets the vertical alignment of the text within its bounds.
+// The default is [VerticalAlignTop].
 func (t *Text) SetVerticalAlign(align VerticalAlign) {
 	t.baseStyle.vAlign = textutil.VerticalAlign(align)
 }
 
+// IsEditable reports whether the user can edit the text.
 func (t *Text) IsEditable() bool {
 	return t.editable
 }
 
+// SetEditable sets whether the user can edit the text.
+// Programmatic edits are allowed even when the text is read-only.
 func (t *Text) SetEditable(editable bool) {
 	if t.editable == editable {
 		return
@@ -848,6 +880,9 @@ func (t *Text) IsMultiline() bool {
 	return t.multiline && !t.masking()
 }
 
+// SetMultiline sets whether the value may contain line breaks.
+// In multiline mode, Enter inserts a line break. In single-line mode
+// (the default), Enter commits the value.
 func (t *Text) SetMultiline(multiline bool) {
 	t.multiline = multiline
 }
@@ -876,6 +911,9 @@ func (t *Text) SetSelectionVisibleWhenUnfocused(visible bool) {
 	t.selectionVisibleWhenUnfocus = visible
 }
 
+// SetEllipsisString sets the suffix shown when a line is truncated to fit
+// the available width. An empty string disables truncation. Editable and
+// masked text ignore this setting.
 func (t *Text) SetEllipsisString(str string) {
 	if t.ellipsisString == str {
 		return
@@ -957,6 +995,7 @@ func (t *Text) commit(force bool) {
 	t.nextTextSet = false
 }
 
+// Tick implements [guigui.Widget.Tick].
 func (t *Text) Tick(context *guigui.Context, widgetBounds *guigui.WidgetBounds) error {
 	// Fast path: skip Tick entirely for non-selectable, non-editable text
 	// that is already initialized and has no pending text update.
@@ -999,6 +1038,8 @@ func (t *Text) SetPaddingForScrollOffset(padding guigui.Padding) {
 	t.paddingForScrollOffset = padding
 }
 
+// CanCut reports whether the text is editable and has a non-empty,
+// unmasked selection.
 func (t *Text) CanCut() bool {
 	if !t.editable {
 		return false
@@ -1010,6 +1051,7 @@ func (t *Text) CanCut() bool {
 	return start != end
 }
 
+// CanCopy reports whether the selection is non-empty and unmasked.
 func (t *Text) CanCopy() bool {
 	if t.masking() {
 		return false
@@ -1018,6 +1060,8 @@ func (t *Text) CanCopy() bool {
 	return start != end
 }
 
+// CanPaste reports whether the text is editable and the clipboard
+// contains readable, non-empty text.
 func (t *Text) CanPaste() bool {
 	if !t.editable {
 		return false
@@ -1030,6 +1074,7 @@ func (t *Text) CanPaste() bool {
 	return len(contents.Text) > 0
 }
 
+// CanUndo reports whether the text is editable and has an edit to undo.
 func (t *Text) CanUndo() bool {
 	if !t.editable {
 		return false
@@ -1037,6 +1082,7 @@ func (t *Text) CanUndo() bool {
 	return t.store.CanUndo()
 }
 
+// CanRedo reports whether the text is editable and has an edit to redo.
 func (t *Text) CanRedo() bool {
 	if !t.editable {
 		return false
@@ -1044,6 +1090,8 @@ func (t *Text) CanRedo() bool {
 	return t.store.CanRedo()
 }
 
+// Cut copies the selection to the clipboard and deletes it on success.
+// It returns false if the selection is empty, the text is masked, or copying fails.
 func (t *Text) Cut() bool {
 	if t.masking() {
 		return false
@@ -1059,6 +1107,8 @@ func (t *Text) Cut() bool {
 	return true
 }
 
+// Copy copies the selection to the clipboard and reports whether it succeeded.
+// It returns false for an empty selection or masked text.
 func (t *Text) Copy() bool {
 	if t.masking() {
 		return false
@@ -1070,13 +1120,15 @@ func (t *Text) Copy() bool {
 	return t.copyRangeToClipboard(start, end)
 }
 
+// Paste replaces the selection with the clipboard text and reports whether
+// the clipboard was read successfully. See [Text.SetRichTextEditable] for
+// how copied styles are applied.
 func (t *Text) Paste() bool {
 	return t.paste(true)
 }
 
-// PasteWithoutStyles pastes the clipboard text without the ranged styles
-// copied along with it, even when the widget is rich text editable. The
-// inserted text adopts the style of the surrounding text.
+// PasteWithoutStyles works like [Text.Paste] but ignores any styles
+// copied with the text.
 func (t *Text) PasteWithoutStyles() bool {
 	return t.paste(false)
 }
@@ -1099,6 +1151,7 @@ func (t *Text) paste(withStyles bool) bool {
 	return true
 }
 
+// Undo reverses the last recorded edit and reports whether an edit was undone.
 func (t *Text) Undo() bool {
 	if !t.store.CanUndo() {
 		return false
@@ -1117,6 +1170,7 @@ func (t *Text) Undo() bool {
 	return true
 }
 
+// Redo reapplies the last undone edit and reports whether an edit was redone.
 func (t *Text) Redo() bool {
 	if !t.store.CanRedo() {
 		return false
@@ -1236,8 +1290,9 @@ func (t *Text) SetCaretColor(clr color.Color) {
 	t.baseStyle.caretColor = clr
 }
 
-// SetSelectionWithSide sets the selection to the range spanned by start and
-// end and records shiftSide as the endpoint moved by Shift and arrow keys.
+// SetSelectionWithSide works like [Text.SetSelection] and records which
+// endpoint moves with Shift and the arrow keys. If adjustScroll is false,
+// the change does not request scrolling the selection into view.
 func (t *Text) SetSelectionWithSide(start, end int, shiftSide SelectionSide, adjustScroll bool) {
 	t.setSelection(start, end, shiftSide, adjustScroll)
 }

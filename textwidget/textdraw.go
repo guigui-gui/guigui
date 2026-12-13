@@ -246,6 +246,7 @@ func (t *Text) compositionSelectionToDraw(context *guigui.Context) (uStart, cSta
 	return s, s + cs, s + ce, s + l, true
 }
 
+// Draw implements [guigui.Widget.Draw].
 func (t *Text) Draw(context *guigui.Context, widgetBounds *guigui.WidgetBounds, dst *ebiten.Image) {
 	textBounds := t.contentBoundsForLayout(context, widgetBounds.Bounds())
 	if !textBounds.Overlaps(widgetBounds.VisibleBounds()) {

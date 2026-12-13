@@ -40,6 +40,7 @@ func (t *Text) contentBoundsForLayout(context *guigui.Context, bounds image.Rect
 	return t.textContentBounds(context, bounds)
 }
 
+// Measure returns the size of the text in pixels under the given constraints.
 func (t *Text) Measure(context *guigui.Context, constraints guigui.Constraints) image.Point {
 	return t.textSize(context, constraints, false)
 }

@@ -16,7 +16,8 @@ type UnicodeRange struct {
 	Max rune
 }
 
-// FaceSourceEntry pairs a face source with optional Unicode ranges.
+// FaceSourceEntry restricts a face source to the specified Unicode ranges.
+// An empty UnicodeRanges slice allows all code points supported by the source.
 type FaceSourceEntry struct {
 	FaceSource    *text.GoTextFaceSource
 	UnicodeRanges []UnicodeRange

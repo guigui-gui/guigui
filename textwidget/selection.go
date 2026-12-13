@@ -3,7 +3,8 @@
 
 package textwidget
 
-// SelectionSide identifies one endpoint of a selection.
+// SelectionSide identifies the endpoint that moves when extending a selection.
+// [SelectionSideNone] indicates that neither endpoint is being tracked.
 type SelectionSide int
 
 const (

@@ -277,6 +277,7 @@ func (t *Text) navigateForward(shift bool, target func(position int) (int, bool)
 	}
 }
 
+// HandlePointingInput handles clicks on hotspots and mouse selection.
 func (t *Text) HandlePointingInput(context *guigui.Context, widgetBounds *guigui.WidgetBounds) guigui.HandleInputResult {
 	cursorPosition := image.Pt(ebiten.CursorPosition())
 	hotspotResult := t.handleHotspotPointingInput(context, widgetBounds, cursorPosition)
@@ -399,6 +400,7 @@ func (t *Text) handleClick(context *guigui.Context, textBounds image.Rectangle, 
 	context.SetFocused(t, true)
 }
 
+// HandleButtonInput handles keyboard navigation, selection, and editing.
 func (t *Text) HandleButtonInput(context *guigui.Context, widgetBounds *guigui.WidgetBounds) guigui.HandleInputResult {
 	r := t.handleButtonInput(context, widgetBounds)
 	// Adjust the scroll offset right after handling the input so that
@@ -844,6 +846,8 @@ func (t *Text) handleButtonInput(context *guigui.Context, widgetBounds *guigui.W
 	return guigui.HandleInputResult{}
 }
 
+// CursorShape returns a pointer over active hotspots and a text cursor over
+// selectable or editable text. Otherwise it leaves the cursor unspecified.
 func (t *Text) CursorShape(context *guigui.Context, widgetBounds *guigui.WidgetBounds) (ebiten.CursorShapeType, bool) {
 	cursorPosition := image.Pt(ebiten.CursorPosition())
 	if !t.dragState.moved(cursorPosition) {
