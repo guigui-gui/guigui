@@ -12,7 +12,7 @@ import (
 
 	"github.com/guigui-gui/guigui"
 	"github.com/guigui-gui/guigui/basicwidget/internal/draw"
-	"github.com/guigui-gui/guigui/basicwidget/internal/textwidget"
+	"github.com/guigui-gui/guigui/textwidget"
 )
 
 type TextInputStyle int

@@ -86,8 +86,8 @@ func readPasteboardData(pasteboard, types, typ objc.ID) []byte {
 	length := objc.Send[int](nsData, sel_length)
 	data := make([]byte, length)
 	if length > 0 {
-		p := nsData.Send(sel_bytes)
-		copy(data, unsafe.Slice((*byte)(unsafe.Pointer(p)), length))
+		p := objc.Send[*byte](nsData, sel_bytes)
+		copy(data, unsafe.Slice(p, length))
 	}
 	return data
 }

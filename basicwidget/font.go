@@ -7,7 +7,7 @@ import (
 	"github.com/hajimehoshi/ebiten/v2/text/v2"
 
 	"github.com/guigui-gui/guigui"
-	"github.com/guigui-gui/guigui/basicwidget/internal/font"
+	"github.com/guigui-gui/guigui/textwidget"
 )
 
 // UnicodeRange is an inclusive range of code points.
@@ -32,105 +32,87 @@ type FontFamilyOptions struct {
 // optionally followed by the registered fallback stack. Size, weight,
 // language, and OpenType features are not part of a FontFamily; they are
 // applied at render time.
-type FontFamily struct {
-	f *font.Family
-}
+type FontFamily textwidget.FontFamily
 
 // FaceSourceEntryPriority orders providers registered with
 // [RegisterFaceSourceEntries]; a higher value resolves earlier.
 type FaceSourceEntryPriority int
 
 const (
-	FaceSourceEntryPriorityLow    = FaceSourceEntryPriority(font.FaceSourceEntryPriorityLow)
-	FaceSourceEntryPriorityNormal = FaceSourceEntryPriority(font.FaceSourceEntryPriorityNormal)
-	FaceSourceEntryPriorityHigh   = FaceSourceEntryPriority(font.FaceSourceEntryPriorityHigh)
+	FaceSourceEntryPriorityLow    = FaceSourceEntryPriority(textwidget.FaceSourceEntryPriorityLow)
+	FaceSourceEntryPriorityNormal = FaceSourceEntryPriority(textwidget.FaceSourceEntryPriorityNormal)
+	FaceSourceEntryPriorityHigh   = FaceSourceEntryPriority(textwidget.FaceSourceEntryPriorityHigh)
 )
 
 // NewFontFamily returns a FontFamily that renders using entries. A nil opts is
 // treated the same as the zero [FontFamilyOptions].
 func NewFontFamily(entries []FaceSourceEntry, opts *FontFamilyOptions) *FontFamily {
-	var familyOpts *font.FamilyOptions
-	if opts != nil {
-		familyOpts = &font.FamilyOptions{
-			DisableFallback: opts.DisableFallback,
-		}
-	}
-	return &FontFamily{
-		f: font.NewFamily(toFontFaceSourceEntries(entries), familyOpts),
-	}
+	return (*FontFamily)(textwidget.NewFontFamily(toFontFaceSourceEntries(entries), (*textwidget.FontFamilyOptions)(opts)))
 }
 
 // DefaultFaceSourceEntry returns the entry for the bundled default face.
 func DefaultFaceSourceEntry() FaceSourceEntry {
-	return fromFontFaceSourceEntry(font.DefaultFaceSourceEntry())
+	return fromFontFaceSourceEntry(textwidget.DefaultFaceSourceEntry())
 }
 
 // FaceSourceEntryAdder collects face source entries for the fallback
 // resolution stack.
-type FaceSourceEntryAdder struct {
-	adder *font.FaceSourceEntryAdder
-}
+type FaceSourceEntryAdder textwidget.FaceSourceEntryAdder
 
 // Add adds entry to the fallback resolution stack at the adder's current
 // priority, which is [FaceSourceEntryPriorityNormal] until changed by
 // SetPriority.
 func (a *FaceSourceEntryAdder) Add(entry FaceSourceEntry) {
-	a.adder.Add(toFontFaceSourceEntry(entry))
+	(*textwidget.FaceSourceEntryAdder)(a).Add(toFontFaceSourceEntry(entry))
 }
 
 // SetPriority sets the priority applied to entries added afterward. A higher
 // priority resolves earlier; entries of equal priority resolve in the order
 // they are added.
 func (a *FaceSourceEntryAdder) SetPriority(priority FaceSourceEntryPriority) {
-	a.adder.SetPriority(font.FaceSourceEntryPriority(priority))
+	(*textwidget.FaceSourceEntryAdder)(a).SetPriority(textwidget.FaceSourceEntryPriority(priority))
 }
 
 // RegisterFaceSourceEntries registers add as a contributor to the fallback
 // resolution stack. add adds its face source entries through the provided
 // [FaceSourceEntryAdder].
 func RegisterFaceSourceEntries(add func(*guigui.Context, *FaceSourceEntryAdder)) {
-	font.RegisterFaceSourceEntries(func(context *guigui.Context, a *font.FaceSourceEntryAdder) {
-		add(context, &FaceSourceEntryAdder{adder: a})
+	textwidget.RegisterFaceSourceEntries(func(context *guigui.Context, a *textwidget.FaceSourceEntryAdder) {
+		add(context, (*FaceSourceEntryAdder)(a))
 	})
 }
 
-func toFontFaceSourceEntries(entries []FaceSourceEntry) []font.FaceSourceEntry {
+func toFontFaceSourceEntries(entries []FaceSourceEntry) []textwidget.FaceSourceEntry {
 	if entries == nil {
 		return nil
 	}
-	result := make([]font.FaceSourceEntry, len(entries))
+	result := make([]textwidget.FaceSourceEntry, len(entries))
 	for i, e := range entries {
 		result[i] = toFontFaceSourceEntry(e)
 	}
 	return result
 }
 
-func toFontFaceSourceEntry(e FaceSourceEntry) font.FaceSourceEntry {
-	var ranges []font.UnicodeRange
+func toFontFaceSourceEntry(e FaceSourceEntry) textwidget.FaceSourceEntry {
+	var ranges []textwidget.UnicodeRange
 	if e.UnicodeRanges != nil {
-		ranges = make([]font.UnicodeRange, len(e.UnicodeRanges))
+		ranges = make([]textwidget.UnicodeRange, len(e.UnicodeRanges))
 		for i, r := range e.UnicodeRanges {
-			ranges[i] = font.UnicodeRange{
-				Min: r.Min,
-				Max: r.Max,
-			}
+			ranges[i] = textwidget.UnicodeRange(r)
 		}
 	}
-	return font.FaceSourceEntry{
+	return textwidget.FaceSourceEntry{
 		FaceSource:    e.FaceSource,
 		UnicodeRanges: ranges,
 	}
 }
 
-func fromFontFaceSourceEntry(e font.FaceSourceEntry) FaceSourceEntry {
+func fromFontFaceSourceEntry(e textwidget.FaceSourceEntry) FaceSourceEntry {
 	var ranges []UnicodeRange
 	if e.UnicodeRanges != nil {
 		ranges = make([]UnicodeRange, len(e.UnicodeRanges))
 		for i, r := range e.UnicodeRanges {
-			ranges[i] = UnicodeRange{
-				Min: r.Min,
-				Max: r.Max,
-			}
+			ranges[i] = UnicodeRange(r)
 		}
 	}
 	return FaceSourceEntry{

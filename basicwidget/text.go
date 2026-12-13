@@ -15,27 +15,25 @@ import (
 
 	"github.com/guigui-gui/guigui"
 	"github.com/guigui-gui/guigui/basicwidget/internal/draw"
-	"github.com/guigui-gui/guigui/basicwidget/internal/textstyle"
-	"github.com/guigui-gui/guigui/basicwidget/internal/textutil"
-	"github.com/guigui-gui/guigui/basicwidget/internal/textwidget"
+	"github.com/guigui-gui/guigui/textwidget"
 )
 
 type HorizontalAlign int
 
 const (
-	HorizontalAlignStart  HorizontalAlign = HorizontalAlign(textutil.HorizontalAlignStart)
-	HorizontalAlignCenter HorizontalAlign = HorizontalAlign(textutil.HorizontalAlignCenter)
-	HorizontalAlignEnd    HorizontalAlign = HorizontalAlign(textutil.HorizontalAlignEnd)
-	HorizontalAlignLeft   HorizontalAlign = HorizontalAlign(textutil.HorizontalAlignLeft)
-	HorizontalAlignRight  HorizontalAlign = HorizontalAlign(textutil.HorizontalAlignRight)
+	HorizontalAlignStart  HorizontalAlign = HorizontalAlign(textwidget.HorizontalAlignStart)
+	HorizontalAlignCenter HorizontalAlign = HorizontalAlign(textwidget.HorizontalAlignCenter)
+	HorizontalAlignEnd    HorizontalAlign = HorizontalAlign(textwidget.HorizontalAlignEnd)
+	HorizontalAlignLeft   HorizontalAlign = HorizontalAlign(textwidget.HorizontalAlignLeft)
+	HorizontalAlignRight  HorizontalAlign = HorizontalAlign(textwidget.HorizontalAlignRight)
 )
 
 type VerticalAlign int
 
 const (
-	VerticalAlignTop    VerticalAlign = VerticalAlign(textutil.VerticalAlignTop)
-	VerticalAlignMiddle VerticalAlign = VerticalAlign(textutil.VerticalAlignMiddle)
-	VerticalAlignBottom VerticalAlign = VerticalAlign(textutil.VerticalAlignBottom)
+	VerticalAlignTop    VerticalAlign = VerticalAlign(textwidget.VerticalAlignTop)
+	VerticalAlignMiddle VerticalAlign = VerticalAlign(textwidget.VerticalAlignMiddle)
+	VerticalAlignBottom VerticalAlign = VerticalAlign(textwidget.VerticalAlignBottom)
 )
 
 // WrapMode selects how visual lines wrap when text exceeds the available width.
@@ -45,15 +43,15 @@ const (
 	// WrapModeNone disables automatic wrapping; content extends past the
 	// available width and only the explicit hard line breaks in the source
 	// text introduce new visual lines.
-	WrapModeNone WrapMode = WrapMode(textutil.WrapModeNone)
+	WrapModeNone WrapMode = WrapMode(textwidget.WrapModeNone)
 
 	// WrapModeNormal wraps at Unicode line break opportunities. These
 	// coincide with word boundaries in most cases, but not always.
-	WrapModeNormal WrapMode = WrapMode(textutil.WrapModeNormal)
+	WrapModeNormal WrapMode = WrapMode(textwidget.WrapModeNormal)
 
 	// WrapModeAnywhere wraps at any grapheme cluster boundary, breaking
 	// inside words when needed to fit the available width.
-	WrapModeAnywhere WrapMode = WrapMode(textutil.WrapModeAnywhere)
+	WrapModeAnywhere WrapMode = WrapMode(textwidget.WrapModeAnywhere)
 )
 
 // LineHeightMode selects how a visual line's height responds to the font
@@ -63,12 +61,12 @@ type LineHeightMode int
 const (
 	// LineHeightModeFixed gives every visual line the same height. Text
 	// larger than the line height overflows into the adjacent lines.
-	LineHeightModeFixed LineHeightMode = LineHeightMode(textutil.LineHeightModeFixed)
+	LineHeightModeFixed LineHeightMode = LineHeightMode(textwidget.LineHeightModeFixed)
 
 	// LineHeightModeFlexible sizes each visual line to fit the largest font
 	// on it: the line height and the baseline scale by the ratio of that
 	// font's size to the base font size.
-	LineHeightModeFlexible LineHeightMode = LineHeightMode(textutil.LineHeightModeFlexible)
+	LineHeightModeFlexible LineHeightMode = LineHeightMode(textwidget.LineHeightModeFlexible)
 )
 
 // ItemTextStyle bundles the styling attributes applied to the fallback text
@@ -109,7 +107,7 @@ type Text struct {
 	// baseStyle holds the base style set with [Text.SetBaseStyle]. The font
 	// family and the text color are resolved against the theme at
 	// [Text.Build] and handed to the core widget there.
-	baseStyle textstyle.Style
+	baseStyle TextStyle
 
 	transparent float64
 	locales     []language.Tag
@@ -178,9 +176,7 @@ func (t *Text) OnHandleButtonInput(f func(context *guigui.Context, widgetBounds 
 }
 
 func (t *Text) WriteStateKey(context *guigui.Context, w *guigui.StateKeyWriter) {
-	var style TextStyle
-	t.ReadBaseStyle(&style)
-	style.writeStateKey(w)
+	t.baseStyle.writeStateKey(w)
 	w.WriteFloat64(t.transparent)
 	w.WriteString(t.placeholder)
 	w.WriteString(t.cachedLocalesString)
@@ -209,7 +205,7 @@ func (t *Text) Build(context *guigui.Context, adder *guigui.ChildAdder) error {
 // and pushes them into the core, so that measuring is independent of whether
 // [Text.Build] has run.
 func (t *Text) applyFontProperties(context *guigui.Context) {
-	family, _ := t.baseStyle.Family()
+	family, _ := t.baseStyle.s.FontFamily()
 	t.core.SetFontFamily(family)
 
 	fontSize := FontSize(context)
@@ -428,7 +424,7 @@ func (t *Text) SetLineHeight(lineHeight float64) {
 // SetLineHeightMode sets how a visual line's height responds to the font
 // sizes on it. The default is [LineHeightModeFixed].
 func (t *Text) SetLineHeightMode(lineHeightMode LineHeightMode) {
-	t.core.SetLineHeightMode(textutil.LineHeightMode(lineHeightMode))
+	t.core.SetLineHeightMode(textwidget.LineHeightMode(lineHeightMode))
 }
 
 // SetTabWidth sets the tab width in pixels. A non-positive width selects the
@@ -446,7 +442,7 @@ func (t *Text) HorizontalAlign() HorizontalAlign {
 }
 
 func (t *Text) SetHorizontalAlign(align HorizontalAlign) {
-	t.core.SetHorizontalAlign(textutil.HorizontalAlign(align))
+	t.core.SetHorizontalAlign(textwidget.HorizontalAlign(align))
 }
 
 func (t *Text) VerticalAlign() VerticalAlign {
@@ -454,7 +450,7 @@ func (t *Text) VerticalAlign() VerticalAlign {
 }
 
 func (t *Text) SetVerticalAlign(align VerticalAlign) {
-	t.core.SetVerticalAlign(textutil.VerticalAlign(align))
+	t.core.SetVerticalAlign(textwidget.VerticalAlign(align))
 }
 
 func (t *Text) SetOpacity(opacity float64) {
@@ -465,7 +461,7 @@ func (t *Text) SetOpacity(opacity float64) {
 // applied to the whole value, underneath the ranged style overrides. A
 // property is unset when the theme default applies.
 func (t *Text) ReadBaseStyle(style *TextStyle) {
-	style.s = t.baseStyle
+	*style = t.baseStyle
 }
 
 // SetBaseStyle replaces the base style with style. Unset properties restore
@@ -474,15 +470,17 @@ func (t *Text) ReadBaseStyle(style *TextStyle) {
 // the text color; the scale and the language are ignored, as they come from
 // [Text.SetScale] and [Text.SetLocales].
 func (t *Text) SetBaseStyle(style *TextStyle) {
-	t.baseStyle = style.s.WithoutScale().WithoutLang()
-	t.core.SetBaseStyle(t.baseStyle)
+	t.baseStyle = *style
+	t.baseStyle.UnsetScale()
+	t.baseStyle.UnsetLang()
+	t.core.SetBaseStyle(&t.baseStyle.s)
 }
 
 // ReadOverrideStyles replaces styles with a copy of the ranged style
 // overrides, reflecting the adjustments made for edits since the overrides
 // were set.
 func (t *Text) ReadOverrideStyles(styles *TextStyles) {
-	t.core.ReadOverrideStyleRuns(&styles.runs)
+	t.core.ReadOverrideStyles(&styles.styles)
 }
 
 // SetOverrideStyles replaces the ranged style overrides with styles.
@@ -491,14 +489,14 @@ func (t *Text) ReadOverrideStyles(styles *TextStyles) {
 // Pass false when restoring the overrides from a model, such as on every
 // build.
 func (t *Text) SetOverrideStyles(styles *TextStyles, recorded bool) {
-	t.core.CopyOverrideStyleRunsFrom(&styles.runs, recorded)
+	t.core.SetOverrideStyles(&styles.styles, recorded)
 }
 
 // ReadOverrideStylesInRange replaces styles with a copy of the ranged style
 // overrides in [startInBytes, endInBytes), rebased so that startInBytes maps
 // to 0.
 func (t *Text) ReadOverrideStylesInRange(styles *TextStyles, startInBytes, endInBytes int) {
-	t.core.ReadOverrideStyleRunsInRange(&styles.runs, startInBytes, endInBytes)
+	t.core.ReadOverrideStylesInRange(&styles.styles, startInBytes, endInBytes)
 }
 
 // SetOverrideStylesInRange replaces the ranged style overrides in
@@ -508,7 +506,7 @@ func (t *Text) ReadOverrideStylesInRange(styles *TextStyles, startInBytes, endIn
 // recorded sets whether the replacement is recorded in the undo history; a
 // recorded replacement leaving the overrides unchanged records nothing.
 func (t *Text) SetOverrideStylesInRange(styles *TextStyles, startInBytes, endInBytes int, recorded bool) {
-	t.core.ReplaceOverrideStyleRunsInRange(&styles.runs, startInBytes, endInBytes, recorded)
+	t.core.SetOverrideStylesInRange(&styles.styles, startInBytes, endInBytes, recorded)
 }
 
 // ReadEffectiveStyles replaces styles with the effective styles of the whole
@@ -516,7 +514,7 @@ func (t *Text) SetOverrideStylesInRange(styles *TextStyles, startInBytes, endInB
 // defaults with the byte's ranged overrides merged on top, so every property
 // is set.
 func (t *Text) ReadEffectiveStyles(styles *TextStyles) {
-	t.core.ReadEffectiveStyleRuns(&styles.runs)
+	t.core.ReadEffectiveStyles(&styles.styles)
 }
 
 // ReadEffectiveStylesInRange replaces styles with the effective styles of
@@ -524,7 +522,7 @@ func (t *Text) ReadEffectiveStyles(styles *TextStyles) {
 // effective style of a byte is the base style and the rendering defaults
 // with the byte's ranged overrides merged on top, so every property is set.
 func (t *Text) ReadEffectiveStylesInRange(styles *TextStyles, startInBytes, endInBytes int) {
-	t.core.ReadEffectiveStyleRunsInRange(&styles.runs, startInBytes, endInBytes)
+	t.core.ReadEffectiveStylesInRange(&styles.styles, startInBytes, endInBytes)
 }
 
 // ReadEffectiveStyleAt replaces style with the effective style that text
@@ -532,7 +530,7 @@ func (t *Text) ReadEffectiveStylesInRange(styles *TextStyles, startInBytes, endI
 // defaults with the overrides adopted from the byte right before the index
 // merged on top, so every property is set.
 func (t *Text) ReadEffectiveStyleAt(style *TextStyle, textIndexInBytes int) {
-	style.s = t.core.EffectiveStyleAt(textIndexInBytes)
+	t.core.ReadEffectiveStyleAt(&style.s, textIndexInBytes)
 }
 
 // SetInsertionStyle replaces the insertion style with style. Its set
@@ -545,7 +543,7 @@ func (t *Text) ReadEffectiveStyleAt(style *TextStyle, textIndexInBytes int) {
 // in the [Text.OnInsertionStyleReset] handler so the next build sets the
 // cleared style.
 func (t *Text) SetInsertionStyle(style *TextStyle) {
-	t.core.SetInsertionStyle(style.s)
+	t.core.SetInsertionStyle(&style.s)
 }
 
 // OnInsertionStyleReset sets an event handler invoked when the widget resets
@@ -581,10 +579,7 @@ type TextRange struct {
 func (t *Text) SetHotspotRanges(ranges []TextRange) {
 	t.hotspotRangesBuf = slices.Delete(t.hotspotRangesBuf, 0, len(t.hotspotRangesBuf))
 	for _, r := range ranges {
-		t.hotspotRangesBuf = append(t.hotspotRangesBuf, textwidget.TextRange{
-			StartInBytes: r.StartInBytes,
-			EndInBytes:   r.EndInBytes,
-		})
+		t.hotspotRangesBuf = append(t.hotspotRangesBuf, textwidget.TextRange(r))
 	}
 	t.core.SetHotspotRanges(t.hotspotRangesBuf)
 }
@@ -598,10 +593,7 @@ func (t *Text) AppendHotspotRanges(dst []TextRange) []TextRange {
 		t.hotspotRangesBuf = slices.Delete(t.hotspotRangesBuf, 0, len(t.hotspotRangesBuf))
 	}()
 	for _, r := range t.hotspotRangesBuf {
-		dst = append(dst, TextRange{
-			StartInBytes: r.StartInBytes,
-			EndInBytes:   r.EndInBytes,
-		})
+		dst = append(dst, TextRange(r))
 	}
 	return dst
 }
@@ -611,10 +603,7 @@ func (t *Text) AppendHotspotRanges(dst []TextRange) []TextRange {
 // range.
 func (t *Text) OnHotspotDown(f func(context *guigui.Context, textRange TextRange)) {
 	t.core.OnHotspotDown(func(context *guigui.Context, textRange textwidget.TextRange) {
-		f(context, TextRange{
-			StartInBytes: textRange.StartInBytes,
-			EndInBytes:   textRange.EndInBytes,
-		})
+		f(context, TextRange(textRange))
 	})
 }
 
@@ -625,10 +614,7 @@ func (t *Text) OnHotspotDown(f func(context *guigui.Context, textRange TextRange
 // handler is given the released range.
 func (t *Text) OnHotspotUp(f func(context *guigui.Context, textRange TextRange)) {
 	t.core.OnHotspotUp(func(context *guigui.Context, textRange textwidget.TextRange) {
-		f(context, TextRange{
-			StartInBytes: textRange.StartInBytes,
-			EndInBytes:   textRange.EndInBytes,
-		})
+		f(context, TextRange(textRange))
 	})
 }
 
@@ -666,7 +652,7 @@ func (t *Text) WrapMode() WrapMode {
 // SetWrapMode selects how visual lines wrap when text exceeds the available
 // width. See [WrapMode] for the available modes.
 func (t *Text) SetWrapMode(wrapMode WrapMode) {
-	t.core.SetWrapMode(textutil.WrapMode(wrapMode))
+	t.core.SetWrapMode(textwidget.WrapMode(wrapMode))
 }
 
 // SetCaretBlinking sets whether the caret blinks.

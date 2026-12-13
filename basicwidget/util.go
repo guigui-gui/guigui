@@ -9,7 +9,7 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 
 	"github.com/guigui-gui/guigui"
-	"github.com/guigui-gui/guigui/basicwidget/internal/textwidget"
+	"github.com/guigui-gui/guigui/internal/inputrepeat"
 )
 
 func adjustSliceSize[T any](slice []T, size int) []T {
@@ -49,11 +49,11 @@ func MoveItemsInSlice[T any](slice []T, from int, count int, to int) int {
 }
 
 func isKeyRepeating(key ebiten.Key) bool {
-	return textwidget.IsKeyRepeating(key)
+	return inputrepeat.IsKeyRepeating(key)
 }
 
 func isMouseButtonRepeating(button ebiten.MouseButton) bool {
-	return textwidget.IsMouseButtonRepeating(button)
+	return inputrepeat.IsMouseButtonRepeating(button)
 }
 
 func defaultIconSize(context *guigui.Context) int {
