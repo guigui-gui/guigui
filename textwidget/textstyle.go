@@ -176,8 +176,8 @@ func (s *Style) Scale() (float64, bool) {
 	return s.s.Scale()
 }
 
-// SetLang sets the language used for rendering.
-func (s *Style) SetLang(lang language.Tag) {
+// SetLanguage sets the language used for rendering.
+func (s *Style) SetLanguage(lang language.Tag) {
 	s.s = s.s.WithLang(lang)
 }
 

@@ -123,7 +123,7 @@ func TestTextSetBaseStyleIgnoresScaleAndLang(t *testing.T) {
 	var base basicwidget.TextStyle
 	base.SetBold(true)
 	base.SetScale(1.5)
-	base.SetLang(language.Japanese)
+	base.SetLanguage(language.Japanese)
 
 	var txt basicwidget.Text
 	txt.SetBaseStyle(&base)

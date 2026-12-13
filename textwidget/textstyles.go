@@ -98,7 +98,7 @@ func (s *Styles) UnsetScaleInRange(startInBytes, endInBytes int) {
 // SetLangInRange overrides the language used for rendering in
 // [startInBytes, endInBytes).
 func (s *Styles) SetLangInRange(startInBytes, endInBytes int, lang language.Tag) {
-	s.runs.SetLang(startInBytes, endInBytes, lang)
+	s.runs.SetLanguage(startInBytes, endInBytes, lang)
 }
 
 // UnsetLangInRange removes the language override in

@@ -187,7 +187,7 @@ func (t *Text) ReadBaseStyle(dst *Style) {
 
 // SetBaseStyle replaces the base style's overridable properties with base,
 // except for the properties set by [Text.SetFontFamily], [Text.SetTextColor],
-// [Text.SetLang] and [Text.SetScale].
+// [Text.SetLanguage] and [Text.SetScale].
 func (t *Text) SetBaseStyle(base *Style) {
 	style := base.s.WithoutScale().WithoutFamily().WithoutColor().WithoutLang()
 	if family, ok := t.baseStyle.style.Family(); ok {

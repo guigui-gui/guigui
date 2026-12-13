@@ -153,9 +153,14 @@ func (s *TextStyle) Scale() (float64, bool) {
 	return s.s.Scale()
 }
 
-// SetLang sets the language used for rendering.
+// SetLanguage sets the language used for rendering.
+func (s *TextStyle) SetLanguage(lang language.Tag) {
+	s.s.SetLanguage(lang)
+}
+
+// Deprecated: Use [TextStyle.SetLanguage] instead.
 func (s *TextStyle) SetLang(lang language.Tag) {
-	s.s.SetLang(lang)
+	s.SetLanguage(lang)
 }
 
 // UnsetLang unsets the language used for rendering.

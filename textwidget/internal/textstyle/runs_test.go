@@ -154,7 +154,7 @@ func TestRunsSet(t *testing.T) {
 			name: "scale and lang",
 			ops: func(runs *textstyle.Runs) {
 				runs.SetScale(0, 4, 1.5)
-				runs.SetLang(2, 6, language.Japanese)
+				runs.SetLanguage(2, 6, language.Japanese)
 			},
 			want: []textstyle.Run{
 				{Start: 0, End: 2, Style: textstyle.Style{}.WithScale(1.5)},

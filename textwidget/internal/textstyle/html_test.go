@@ -130,7 +130,7 @@ func TestAppendHTML(t *testing.T) {
 			name: "unmappable properties are dropped",
 			text: "abcd",
 			ops: func(runs *textstyle.Runs) {
-				runs.SetLang(0, 2, language.Japanese)
+				runs.SetLanguage(0, 2, language.Japanese)
 				runs.SetFeature(0, 2, font.TagLiga, 0)
 				runs.SetColor(2, 4, red)
 			},

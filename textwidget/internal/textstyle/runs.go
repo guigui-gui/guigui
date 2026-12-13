@@ -113,8 +113,8 @@ func (r *Runs) UnsetStrikethrough(start, end int) {
 	r.unset(start, end, styleMask{strikethrough: true})
 }
 
-// SetLang overrides the language used for rendering in [start, end).
-func (r *Runs) SetLang(start, end int, lang language.Tag) {
+// SetLanguage overrides the language used for rendering in [start, end).
+func (r *Runs) SetLanguage(start, end int, lang language.Tag) {
 	r.apply(start, end, Style{lang: opt(lang)})
 }
 

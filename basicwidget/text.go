@@ -226,7 +226,7 @@ func (t *Text) applyFontProperties(context *guigui.Context) {
 	} else {
 		lang = context.FirstLocale()
 	}
-	t.core.SetLang(lang)
+	t.core.SetLanguage(lang)
 }
 
 // scaledLineHeight returns the line height in pixels, with the text scale

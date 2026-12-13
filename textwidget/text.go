@@ -1258,9 +1258,9 @@ func (t *Text) SetLineHeightMode(lineHeightMode LineHeightMode) {
 	t.resetCachedTextSize()
 }
 
-// SetLang sets the language used to select the face and its features when
+// SetLanguage sets the language used to select the face and its features when
 // shaping the value.
-func (t *Text) SetLang(lang language.Tag) {
+func (t *Text) SetLanguage(lang language.Tag) {
 	if l, _ := t.baseStyle.style.Lang(); l == lang {
 		return
 	}
